@@ -19,7 +19,7 @@
 
 @this(layout: layout)
 
-@(pageTitle: String, heading: String, message: String, urBanner: Option[UserResearchBanner] = None)(implicit request: Request[_], messages: Messages, appConfig: AppConfig)
+@(pageTitle: String, heading: String, message: String, urBanner: Option[UserResearchBanner] = None)(implicit rh: RequestHeader, messages: Messages, appConfig: AppConfig)
 
 @layout(pageTitle = Some(pageTitle), urBanner) {
 

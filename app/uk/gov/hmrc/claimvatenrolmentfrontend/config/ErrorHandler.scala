@@ -28,35 +28,38 @@ import uk.gov.hmrc.http.{NotFoundException, UnprocessableEntityException}
 import uk.gov.hmrc.play.bootstrap.frontend.http.FrontendErrorHandler
 
 import javax.inject.{Inject, Singleton}
-import scala.concurrent.Future
+import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
 class ErrorHandler @Inject()(errorTemplate: ErrorTemplate,
                              val messagesApi: MessagesApi,
                              val config: Configuration,
-                             val env: Environment
-                            )(implicit appConfig: AppConfig) extends FrontendErrorHandler with AuthRedirects with Logging {
+                             val env: Environment)
+                            (implicit appConfig: AppConfig, val ec: ExecutionContext)
+  extends FrontendErrorHandler with AuthRedirects with Logging {
 
-  override def standardErrorTemplate(pageTitle: String, heading: String, message: String)(implicit request: Request[_]): Html =
-    errorTemplate(pageTitle, heading, message)
+  override def standardErrorTemplate(pageTitle: String, heading: String, message: String)(implicit rh: RequestHeader): Future[Html] = {
+    Future.successful(errorTemplate(pageTitle, heading, message))
+  }
 
   override def onServerError(request: RequestHeader, exception: Throwable): Future[Result] = {
     exception match {
-      case _: AuthorisationException => Future.successful(resolveError(request, exception))
+      case _: AuthorisationException => resolveError(request, exception)
       case _: UnprocessableEntityException => Future.successful(Redirect(errorPages.routes.ServiceTimeoutController.show()))
       case _ => super.onServerError(request, exception)
     }
   }
 
-  override def resolveError(rh: RequestHeader, ex: Throwable): Result = {
+  override def resolveError(rh: RequestHeader, ex: Throwable): Future[Result] = {
     ex match {
       case _: AuthorisationException =>
         logger.debug("[AuthenticationPredicate][async] Unauthorised request. Redirect to Sign In.")
-        toGGLogin(rh.path)
+        Future.successful(toGGLogin(rh.path))
       case _: NotFoundException =>
-        NotFound(notFoundTemplate(Request(rh, "")))
+        notFoundTemplate(Request(rh, "")).map(NotFound(_))
       case _ =>
         super.resolveError(rh, ex)
     }
   }
+
 }

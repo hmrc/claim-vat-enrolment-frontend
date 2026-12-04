@@ -28,7 +28,7 @@ import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
 import utils.LoggingUtil
 
 import javax.inject.{Inject, Singleton}
-import scala.concurrent.ExecutionContext
+import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
 class CheckYourAnswersController @Inject()(mcc: MessagesControllerComponents,
@@ -52,31 +52,31 @@ class CheckYourAnswersController @Inject()(mcc: MessagesControllerComponents,
   }
 
   def submit(journeyId: String): Action[AnyContent] = (identify andThen getData).async { implicit request =>
-    claimVatEnrolmentService.claimVatEnrolment(request.credId, request.groupId, request.userId, journeyId).map {
+    claimVatEnrolmentService.claimVatEnrolment(request.credId, request.groupId, request.userId, journeyId).flatMap {
       case Right(_) =>
-        Redirect(routes.SignUpCompleteController.signUpComplete(journeyId))
+        Future.successful(Redirect(routes.SignUpCompleteController.signUpComplete(journeyId)))
       case Left(KnownFactsMismatchNotLocked) =>
-        Redirect(errorPages.routes.KnownFactsMismatchController.show())
+        Future.successful(Redirect(errorPages.routes.KnownFactsMismatchController.show()))
       case Left(KnownFactsMismatchLocked) =>
-        Redirect(errorPages.routes.ThirdAttemptLockoutController.show())
+        Future.successful(Redirect(errorPages.routes.ThirdAttemptLockoutController.show()))
       case Left(EnrolmentAlreadyAllocated) =>
-        Redirect(errorPages.routes.EnrolmentAlreadyAllocatedController.show())
+        Future.successful(Redirect(errorPages.routes.EnrolmentAlreadyAllocatedController.show()))
       case Left(CannotAssignMultipleMtdvatEnrolments) =>
-        Redirect(errorPages.routes.UnmatchedUserErrorController.show())
+        Future.successful(Redirect(errorPages.routes.UnmatchedUserErrorController.show()))
       case Left(JourneyConfigFailure) =>
         errorLog(s"[CheckYourAnswersController][submit] - Journey config could not be retrieved from the journeyConfigRepository for journey: $journeyId")
-        Redirect(errorPages.routes.ServiceTimeoutController.show())
+        Future.successful(Redirect(errorPages.routes.ServiceTimeoutController.show()))
       case Left(JourneyDataFailure) =>
         errorLog(s"[CheckYourAnswersController][submit] - Journey data could not be retrieved from the journeyDataRepository for journey: $journeyId")
-        Redirect(errorPages.routes.ServiceTimeoutController.show())
+        Future.successful(Redirect(errorPages.routes.ServiceTimeoutController.show()))
       case Left(NoUsersFoundFailure) =>
         errorLog(s"[CheckYourAnswersController][submit] - No users found in enrolment store after allocation failure for journey: $journeyId")
-        InternalServerError(errorHandler.internalServerErrorTemplate)
+        errorHandler.internalServerErrorTemplate.map(InternalServerError(_))
     }
     .recover {
         case exception: UnprocessableEntityException =>
-        errorLog(s"[CheckYourAnswersController][submit] - Session timed out for journey: $journeyId. ${exception.getMessage}")
-        Redirect(errorPages.routes.ServiceTimeoutController.show())
+          errorLog(s"[CheckYourAnswersController][submit] - Session timed out for journey: $journeyId. ${exception.getMessage}")
+          Redirect(errorPages.routes.ServiceTimeoutController.show())
       }
   }
 }

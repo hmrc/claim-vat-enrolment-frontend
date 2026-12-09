@@ -30,6 +30,7 @@ vat_registration_date.error.future_date                     = Mae’n rhaid i’
 # Business Postcode Page
 capture-business-postcode.title                             = Beth yw’r cod post yn y DU ble mae’ch busnes wedi’i gofrestru ar gyfer TAW?
 capture-business-postcode.heading                           = Beth yw’r cod post yn y DU ble mae’ch busnes wedi’i gofrestru ar gyfer TAW?
+capture-business-postcode.label                             = Nodwch y cod post yn y DU
 capture-business-postcode.hint                              = Er enghraifft, AB1 2YZ
 capture-business-postcode.link_text                         = Nid oes gan y busnes god post yn y DU
 capture-business-postcode.error.emptyPostcode               = Nodwch y cod post ble mae’ch busnes wedi’i gofrestru ar gyfer TAW
@@ -47,6 +48,7 @@ capture-submitted-vat-return.hint                           = Dewiswch ‘na’ 
 capture-vat-application-number.title_heading                  = Beth yw rhif eich cais TAW?
 capture-vat-application-number.line_1                         = Dyma’r cyfeirnod unigryw sy’n cael ei greu wrth wneud cais i gofrestru ar gyfer TAW.
 capture-vat-application-number.line_2                         = Cafodd rhif y cais TAW ei ddangos ar y sgrin ar ôl i gais i gofrestru ar gyfer TAW gael ei wneud. Cafodd ei e-bostio atoch hefyd a bydd ar eich llythyr cofrestru TAW a anfonwyd gennym drwy’r post.
+capture-vat-application-number.label                          = Nodwch rif eich cais TAW
 capture-vat-application-number.hint                           = Mae’n 12 rhif ac mae’n dechrau gyda ‘099’, er enghraifft 099123456789.
 capture-vat-application-number.error.message.invalid_length   = Mae rhif y cais TAW yn 12 rhif
 capture-vat-application-number.error.message.invalid_format   = Mae’n rhaid i rif y cais TAW gynnwys rhifau yn unig
@@ -57,9 +59,11 @@ capture-box5-figure.title                                   = Beth yw cyfanswm e
 capture-box5-figure.heading                                 = Beth yw cyfanswm eich Ffurflen TAW ddiweddaraf?
 capture-box5-figure.line_1                                  = Mae’r swm hwn i’w weld ym mlwch 5 o’r Ffurflen TAW ddiweddaraf i chi ei chyflwyno i CThEM.
 capture-box5-figure.line_2                                  = Nodwch swm mewn punnoedd, gan gynnwys dau le degol. Er enghraifft, £123.45 neu £312.00
+capture-box5-figure.label                                   = Beth yw cyfanswm eich Ffurflen TAW ddiweddaraf?
 capture_box5_figure.empty.error                             = Nodwch gyfanswm eich Ffurflen TAW ddiweddaraf neu swm Blwch 5
 capture_box5_figure.invalid_length.error                    = Mae’n rhaid i’r swm o Flwch 5 fod yn llai na 14 o ddigidau
 capture_box5_figure.invalid_format.error                    = Nodwch swm gyda dau le degol, er enghraifft £123.45 neu £312.00
+
 # Last Month Submitted Page
 capture-last-month-submitted.title                          = Dewiswch fis diwethaf eich cyfnod cyfrifyddu TAW diweddaraf
 capture-last-month-submitted.heading                        = Dewiswch fis diwethaf eich cyfnod cyfrifyddu TAW diweddaraf
